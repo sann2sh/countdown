@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdowns</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --card-bg: #edf2f7;
+            --text-primary: #000000;
+            --text-secondary: #555555;
+            --border-color: #dddddd;
+            --timer-color: #38bdf8;
+            /* Sky Blue */
+            --seconds-color: #ff3b30;
+            /* Red */
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 60px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .btn {
+            background-color: transparent;
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-family: var(--font-main);
+        }
+
+        .btn:hover {
+            background-color: var(--text-primary);
+            color: var(--bg-color);
+        }
+
+        #countdowns {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .event-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .event-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+            border-color: #cccccc;
+        }
+
+        .event-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .event-name {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .event-target {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .countdown {
+            display: flex;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .time-value {
+            color: var(--timer-color);
+            font-size: 36px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            letter-spacing: -1px;
+        }
+
+        .time-box.seconds .time-value {
+            color: var(--seconds-color);
+        }
+
+        .time-label {
+            font-size: 11px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .no-events {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px;
+            font-size: 16px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .fs-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+            transition: opacity 0.2s, background-color 0.2s;
+        }
+
+        .fs-btn:hover {
+            opacity: 1;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Fullscreen styles for individual card */
+        .event-card:fullscreen {
+            background-color: var(--bg-color);
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .event-card:fullscreen .event-info {
+            align-items: center;
+            margin-bottom: 60px;
+        }
+
+        .event-card:fullscreen .event-name {
+            font-size: 60px;
+        }
+
+        .event-card:fullscreen .event-target {
+            font-size: 20px;
+        }
+
+        .event-card:fullscreen .countdown {
+            gap: 40px;
+        }
+
+        .event-card:fullscreen .time-value {
+            font-size: 120px;
+        }
+
+        .event-card:fullscreen .time-label {
+            font-size: 24px;
+            margin-top: 10px;
+        }
+
+        .event-card:fullscreen .fs-btn {
+            top: 30px;
+            right: 30px;
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 30px;
+            }
+            .header-actions {
+                width: 100%;
+            }
+            .header-actions .btn {
+                flex: 1;
+                text-align: center;
+                padding: 10px 5px;
+            }
+            .event-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+                padding: 20px;
+            }
+            .countdown {
+                width: 100%;
+                justify-content: space-between;
+                gap: 5px;
+            }
+            .time-value {
+                font-size: 28px;
+            }
+            .event-card:fullscreen .time-value {
+                font-size: 80px;
+            }
+            .fs-btn {
+                top: 10px;
+                right: 10px;
+            }
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #050505;
+            --card-bg: #111111;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border-color: #333333;
+        }
+    </style>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-title-wrapper">
+                <div style="font-size: 12px; margin-bottom: 5px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px;">
+                    <svg onclick="enableEdit()" style="cursor: pointer; width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    <span onclick="enableEdit()" style="cursor: pointer;">Edit Name</span>
+                </div>
+                <h1>Countdowns for <span id="pageNameDisplay" style="outline: none; border-bottom: 1px dashed transparent; transition: border-color 0.2s;">{{ page_name }}</span></h1>
+            </div>
+            <div class="header-actions">
+                <button onclick="toggleTheme()" class="btn" style="padding: 10px;" title="Toggle Theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+                <a href="/{{ user_id }}/manage" class="btn">Add/edit</a>
+            </div>
+        </div>
+
+        <div id="countdowns">
+            <div class="no-events">Loading events...</div>
+        </div>
+    </div>
+
+    <script>
+        const userId = {{ user_id | tojson }};
+        let events = [];
+        let intervals = [];
+
+        function enableEdit() {
+            const span = document.getElementById('pageNameDisplay');
+            span.contentEditable = "true";
+            span.style.borderBottomColor = "var(--border-color)";
+            span.focus();
+            
+            const range = document.createRange();
+            const sel = window.getSelection();
+            range.selectNodeContents(span);
+            range.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(range);
+
+            span.addEventListener('blur', saveName, {once: true});
+            span.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    span.blur();
+                }
+            });
+        }
+
+        function saveName() {
+            const span = document.getElementById('pageNameDisplay');
+            span.contentEditable = "false";
+            span.style.borderBottomColor = "transparent";
+            const newName = span.innerText;
+            fetch(`/api/user?id=${userId}&action=set_name`, {
+                method: 'POST',
+                body: newName
+            });
+        }
+
+        async function fetchEvents() {
+            try {
+                // To prevent caching issues
+                const response = await fetch(`/api/user?id=${userId}&t=` + Date.now());
+                if (response.ok) {
+                    events = await response.json();
+                    renderEvents();
+                } else {
+                    document.getElementById('countdowns').innerHTML = '<div class="no-events">Failed to load events. User may not exist.</div>';
+                }
+            } catch (error) {
+                console.error("Error fetching events:", error);
+                document.getElementById('countdowns').innerHTML = '<div class="no-events">Error loading events.</div>';
+            }
+        }
+
+        function toggleCardFullscreen(cardId) {
+            const card = document.getElementById(cardId);
+            if (!document.fullscreenElement) {
+                card.requestFullscreen().catch(err => {
+                    console.log(`Error: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('countdowns');
+            container.innerHTML = '';
+            intervals.forEach(clearInterval);
+            intervals = [];
+
+            if (!events || events.length === 0) {
+                container.innerHTML = '<div class="no-events">No events found. Add one from the Add/edit button.</div>';
+                return;
+            }
+
+            // Sort by target date
+            events.sort((a, b) => a.targetDate - b.targetDate);
+
+            events.forEach(event => {
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                card.id = `card-${event.id}`;
+
+                const targetDateObj = new Date(event.targetDate);
+                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+                const dateString = targetDateObj.toLocaleDateString(undefined, options);
+
+                card.innerHTML = `
+                    <button class="fs-btn" onclick="toggleCardFullscreen('card-${event.id}')" title="Toggle Fullscreen">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+                    </button>
+                    <div class="event-info">
+                        <div class="event-name">${escapeHTML(event.name)}</div>
+                        <div class="event-target">Target: ${dateString}</div>
+                    </div>
+                    <div class="countdown" id="cd-${event.id}">
+                        <div class="time-box"><span class="time-value" id="d-${event.id}">--</span><span class="time-label">Days</span></div>
+                        <div class="time-box"><span class="time-value" id="h-${event.id}">--</span><span class="time-label">Hrs</span></div>
+                        <div class="time-box"><span class="time-value" id="m-${event.id}">--</span><span class="time-label">Min</span></div>
+                        <div class="time-box seconds"><span class="time-value" id="s-${event.id}">--</span><span class="time-label">Sec</span></div>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                updateCountdown(event.id, event.targetDate);
+                const interval = setInterval(() => {
+                    updateCountdown(event.id, event.targetDate);
+                }, 1000);
+                intervals.push(interval);
+            });
+        }
+
+        function updateCountdown(id, targetDate) {
+            const elD = document.getElementById(`d-${id}`);
+            const elH = document.getElementById(`h-${id}`);
+            const elM = document.getElementById(`m-${id}`);
+            const elS = document.getElementById(`s-${id}`);
+
+            if (!elD) return;
+
+            const now = Date.now();
+            const difference = targetDate - now;
+
+            if (difference <= 0) {
+                elD.innerText = "00";
+                elH.innerText = "00";
+                elM.innerText = "00";
+                elS.innerText = "00";
+                return;
+            }
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            elD.innerText = pad(days);
+            elH.innerText = pad(hours);
+            elM.innerText = pad(minutes);
+            elS.innerText = pad(seconds);
+        }
+
+        function pad(num) {
+            return num < 10 ? '0' + num : num;
+        }
+
+        function escapeHTML(str) {
+            const p = document.createElement('p');
+            p.appendChild(document.createTextNode(str));
+            return p.innerHTML;
+        }
+
+        // Initialize
+        fetchEvents();
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+            localStorage.setItem('theme', target);
+        }
+    </script>
+</body>
+
+</html>

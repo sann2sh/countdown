@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Events</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --card-bg: #edf2f7;
+            --input-bg: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #555555;
+            --border-color: #dddddd;
+            --border-focus: #aaaaaa;
+            --accent-red: #ff3b30;
+            --accent-red-hover: #e0352b;
+            --font-main: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            {% if not is_logged_in %}
+            justify-content: center;
+            {% endif %}
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .login-container {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-container h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+
+        .error-msg {
+            color: var(--accent-red);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .back-btn, .logout-btn {
+            background-color: transparent;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn { margin-right: 20px; }
+
+        .back-btn:hover, .logout-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-color);
+            background-color: var(--card-bg);
+        }
+
+        .form-section {
+            background-color: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .form-section h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            box-sizing: border-box;
+            border-radius: 8px;
+            font-family: var(--font-main);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus {
+            border-color: var(--border-focus);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            padding: 14px 24px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--text-primary);
+            color: var(--bg-color);
+            border: 1px solid var(--text-primary);
+            flex-grow: 1;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            border: 1px solid var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .event-item {
+            background-color: var(--card-bg);
+            padding: 20px 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .event-details strong {
+            display: block;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .event-details small {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            font-size: 12px;
+            width: auto;
+        }
+
+        .btn-edit:hover {
+            background-color: #222;
+        }
+
+        .btn-delete {
+            background-color: transparent;
+            color: var(--accent-red);
+            border: 1px solid rgba(255, 59, 48, 0.3);
+            padding: 8px 16px;
+            font-size: 12px;
+            width: auto;
+        }
+
+        .btn-delete:hover {
+            background-color: rgba(255, 59, 48, 0.1);
+            border-color: var(--accent-red);
+        }
+
+        .empty-state {
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+            font-size: 14px;
+        }
+
+        .date-time-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .form-section {
+                padding: 20px;
+            }
+            .date-time-group {
+                flex-direction: column;
+                gap: 0;
+            }
+            .event-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .event-actions {
+                width: 100%;
+                display: flex;
+            }
+            .event-actions button {
+                flex: 1;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #050505;
+            --card-bg: #111111;
+            --input-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border-color: #333333;
+            --border-focus: #555555;
+        }
+        [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+        [data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.7;
+        }
+    </style>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+</head>
+<body>
+
+    {% if not is_logged_in %}
+        <div class="login-container">
+            <h2>Authentication Required</h2>
+            <p style="color: #856404; background-color: #fff3cd; border: 1px solid #ffeeba; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; font-weight: 500;">
+                ⚠️ This is restricted. Create your own personal countdown!
+            </p>
+            {% if error %}
+                <div class="error-msg">{{ error }}</div>
+            {% endif %}
+            <form method="POST" action="/manage">
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required autofocus>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-bottom: 15px;">Login</button>
+            </form>
+            <div style="border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 5px;">
+                <button type="button" id="create-own-btn" class="btn-primary" style="width: 100%; margin-bottom: 15px;">Create Your Own Countdown</button>
+                <a href="/" class="back-btn" style="justify-content: center; margin: 0;">&larr; Back to Home</a>
+            </div>
+        </div>
+
+        <script>
+            document.getElementById('create-own-btn').addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/create');
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.status === 'success') {
+                            window.location.href = '/' + data.id + '/manage';
+                        }
+                    } else {
+                        alert('Error creating countdown.');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Error creating countdown.');
+                }
+            });
+        </script>
+    {% else %}
+
+        <div class="container">
+            <div class="header">
+                <div class="header-left">
+                    <a href="/" class="back-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        Back
+                    </a>
+                    <h1>Manage Events</h1>
+                </div>
+                <div class="header-actions" style="display: flex; gap: 10px; align-items: center;">
+                    <button onclick="toggleTheme()" class="btn btn-secondary" style="padding: 10px; width: auto;" title="Toggle Theme">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </button>
+                    <a href="/manage?logout=1" class="logout-btn" style="margin: 0;">Logout</a>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 id="form-title">Create New Event</h2>
+                <form id="eventForm">
+                    <input type="hidden" id="eventId">
+                    <div class="input-group">
+                        <label for="eventName">Event Name</label>
+                        <input type="text" id="eventName" placeholder="e.g. Product Launch" required>
+                    </div>
+                    <div class="date-time-group">
+                        <div class="input-group" style="flex: 1;">
+                            <label for="eventDate">Date</label>
+                            <input type="date" id="eventDate" required>
+                        </div>
+                        <div class="input-group" style="flex: 1;">
+                            <label for="eventTime">Time</label>
+                            <input type="time" id="eventTime" required>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" id="cancelEditBtn" class="btn-secondary" style="display:none;">Cancel</button>
+                        <button type="submit" id="submitBtn" class="btn-primary">Save Event</button>
+                    </div>
+                </form>
+            </div>
+
+            <h2 class="section-title">Active Events</h2>
+            <div class="event-list" id="eventList">
+                <div class="empty-state">Loading...</div>
+            </div>
+        </div>
+
+        <script>
+            let events = [];
+
+            async function fetchEvents() {
+                try {
+                    const response = await fetch('/api/events?t=' + Date.now());
+                    if (response.ok) {
+                        events = await response.json();
+                        renderEvents();
+                    } else {
+                        alert("Failed to load events.");
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert("Error communicating with server.");
+                }
+            }
+
+            async function saveEventsToServer() {
+                try {
+                    const response = await fetch('/api/events', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(events)
+                    });
+                    
+                    if (response.status === 401) {
+                        alert("Session expired. Please login again.");
+                        window.location.reload();
+                        return;
+                    }
+                    
+                    if (response.ok) {
+                        renderEvents();
+                    } else {
+                        alert("Failed to save to server.");
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert("Error communicating with server.");
+                }
+            }
+
+            function renderEvents() {
+                const list = document.getElementById('eventList');
+                list.innerHTML = '';
+
+                if (events.length === 0) {
+                    list.innerHTML = '<div class="empty-state">No events found. Create one above.</div>';
+                    return;
+                }
+
+                // Sort by target date
+                const sortedEvents = [...events].sort((a, b) => a.targetDate - b.targetDate);
+
+                sortedEvents.forEach(event => {
+                    const item = document.createElement('div');
+                    item.className = 'event-item';
+                    
+                    const d = new Date(event.targetDate);
+                    const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                    const dateStr = d.toLocaleDateString(undefined, options);
+
+                    item.innerHTML = `
+                        <div class="event-details">
+                            <strong>${escapeHTML(event.name)}</strong>
+                            <small>${dateStr}</small>
+                        </div>
+                        <div class="event-actions">
+                            <button class="btn-edit" onclick="editEvent('${event.id}')">Edit</button>
+                            <button class="btn-delete" onclick="deleteEvent('${event.id}')">Delete</button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+            }
+
+            document.getElementById('eventForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const idField = document.getElementById('eventId').value;
+                const name = document.getElementById('eventName').value;
+                const date = document.getElementById('eventDate').value;
+                const time = document.getElementById('eventTime').value;
+
+                const targetDate = new Date(`${date}T${time}`).getTime();
+
+                if (idField) {
+                    // Edit existing
+                    const index = events.findIndex(ev => ev.id === idField);
+                    if (index > -1) {
+                        events[index] = { id: idField, name, targetDate };
+                    }
+                    resetForm();
+                } else {
+                    // Add new
+                    events.push({
+                        id: Date.now().toString(),
+                        name,
+                        targetDate
+                    });
+                }
+
+                saveEventsToServer();
+                document.getElementById('eventForm').reset();
+            });
+
+            window.deleteEvent = function(id) {
+                if (confirm("Are you sure you want to delete this event?")) {
+                    events = events.filter(e => e.id !== id);
+                    saveEventsToServer();
+                }
+            };
+
+            window.editEvent = function(id) {
+                const event = events.find(e => e.id === id);
+                if (!event) return;
+
+                document.getElementById('eventId').value = event.id;
+                document.getElementById('eventName').value = event.name;
+
+                const d = new Date(event.targetDate);
+                // format date for input
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                document.getElementById('eventDate').value = `${year}-${month}-${day}`;
+
+                // format time for input
+                const hours = String(d.getHours()).padStart(2, '0');
+                const minutes = String(d.getMinutes()).padStart(2, '0');
+                document.getElementById('eventTime').value = `${hours}:${minutes}`;
+
+                document.getElementById('form-title').innerText = "Edit Event";
+                document.getElementById('submitBtn').innerText = "Update Event";
+                document.getElementById('cancelEditBtn').style.display = "inline-block";
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+            function resetForm() {
+                document.getElementById('eventForm').reset();
+                document.getElementById('eventId').value = '';
+                document.getElementById('form-title').innerText = "Create New Event";
+                document.getElementById('submitBtn').innerText = "Save Event";
+                document.getElementById('cancelEditBtn').style.display = "none";
+            }
+
+            function escapeHTML(str) {
+                const p = document.createElement('p');
+                p.appendChild(document.createTextNode(str));
+                return p.innerHTML;
+            }
+
+            // Init
+            fetchEvents();
+        </script>
+    {% endif %}
+    <script>
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+            localStorage.setItem('theme', target);
+        }
+    </script>
+</body>
+</html>
